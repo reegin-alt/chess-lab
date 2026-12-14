@@ -603,6 +603,7 @@ function v6Owner(){return v5Profile.ownerLocal===true&&String(v5Profile.name||''
 function v6ClaimAll(){
   if(!v6Owner())return false;
   let changed=false;
+  if(!v5Profile.ownerLevel1mGranted){v5Profile.xp=Math.max(Number(v5Profile.xp)||0,299999700);v5Profile.ownerLevel1mGranted=true;changed=true;}
   for(const item of V5_SHOP){
     if(!v5Profile.inventory.includes(item.id)){v5Profile.inventory.push(item.id);changed=true;}
     if(item.kind==='piece'){
@@ -642,7 +643,7 @@ function v6BoardHTML(){
 }
 function v6OverviewHTML(){
   return `<div class="v6-statgrid"><div class="v6-stat"><strong>${v5Profile.inventory.filter(x=>V5_SHOP.some(i=>i.id===x)).length}/${V5_SHOP.length}</strong><small>Owned shop items</small></div><div class="v6-stat"><strong>${v5Profile.coins.toLocaleString()}</strong><small>Local coins</small></div><div class="v6-stat"><strong>${V5_TITLES.length}/${V5_TITLES.length}</strong><small>Owner title access</small></div><div class="v6-stat"><strong>${(1+Math.floor(v5Profile.xp/300)).toLocaleString()}</strong><small>Player level</small></div></div>
-  <h3>Developer tools</h3><div class="v6-devbtns"><button class="btn btn-primary" data-v6="grant">🎁 Claim all items</button><button class="btn" data-v6="coins">🪙 +10,000 coins</button><button class="btn" data-v6="xp">⚡ +3,000 XP</button><button class="btn" data-v6="open-board">♟ Dev board editor</button><button class="btn" data-v6="open-shop">🛍️ Shop inventory</button><button class="btn" data-v6="open-profile">🏷️ Equip titles</button></div>
+  <h3>Developer tools</h3><div class="v6-devbtns"><button class="btn btn-primary" data-v6="grant">🎁 Claim all items</button><button class="btn" data-v6="coins">🪙 +10,000 coins</button><button class="btn" data-v6="xp">⚡ +3,000 XP</button><button class="btn btn-primary" data-v6="level1m">👑 Set Level 1,000,000</button><button class="btn" data-v6="open-board">♟ Dev board editor</button><button class="btn" data-v6="open-shop">🛍️ Shop inventory</button><button class="btn" data-v6="open-profile">🏷️ Equip titles</button></div>
   <div class="v6-mini-note">Owner access is a <b>local preview on this device</b>. It does not grant powers over other players, change worldwide rankings, or authenticate your GitHub identity. Real exclusive access needs a secure sign-in and backend.</div>`;
 }
 function v6BoardToolsHTML(){
@@ -694,6 +695,7 @@ function v6Action(el){
     case'grant':v6ClaimAll();toast('Owner collection: all shop items unlocked!');break;
     case'coins':v5Profile.coins=Math.min(999999999,Math.max(0,v5Profile.coins)+10000);v5Save();toast('+10,000 local coins');break;
     case'xp':v5Profile.xp=Math.min(999999999,Math.max(0,v5Profile.xp)+3000);v5Save();toast('+3,000 local XP');break;
+    case'level1m':v5Profile.xp=299999700;v5Profile.ownerLevel1mGranted=true;v5Save();toast('Level 1,000,000 set!');break;
     case'color':v6BrushColor=el.dataset.color==='b'?'b':'w';break;
     case'brush':v6BrushType=el.dataset.type;break;
     case'cell':{
